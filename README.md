@@ -1,90 +1,68 @@
-# Drakes Pharmacy — Frontend
+# Drakes Pharmacy: community pharmacy website
 
-React + Vite frontend for the Drakes Pharmacy website (Bootle). It runs on its own using built-in demo data, and switches to a real backend when you set `VITE_API_URL`.
-
-## Getting started
+React + Vite site for Drakes Pharmacy (Bootle), built on the NYMO community-pharmacy framework: one codebase with reusable
+sections, a central service library and a separate configuration per pharmacy.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
+npm run build      # production build into dist/
+npm run lint
 ```
 
-| Script            | What it does                         |
-| ----------------- | ------------------------------------ |
-| `npm run dev`     | Dev server with hot reload           |
-| `npm run build`   | Production build into `dist/`        |
-| `npm run preview` | Serve the production build locally   |
-| `npm run lint`    | ESLint                               |
+## How it's organised
 
-## Environment
+| Layer | File(s) | What changes per pharmacy |
+| --- | --- | --- |
+| **Pharmacy config** | `src/config/pharmacy.js` | Everything: template, branding, branch details, enabled services, prices, highlight-bar messages, homepage content and order, team, reviews, prescription arrangements |
+| Templates | `src/config/templates.js` + `[data-template]` tokens in `src/styles/global.css` | Pick one of five: `local-welcoming` (Drakes), `modern-clinical`, `services-first`, `health-wellbeing`, `travel-vaccination` |
+| Service library | `src/data/library/` | Shared: patient-facing content for NHS Pharmacy First, other NHS services and ~110 private services |
+| Catalogue | `src/data/catalogue.js` | Shared: the library filtered to the services the branch has enabled, plus its prices |
+| NYMO integration | `src/config/integrations.js`, `src/config/env.js` | Booking, assessment and portal links (env vars) and optional per-service deep links (`services.links`) |
+| Homepage sections | `src/components/home/sections.jsx`, `registry.js` | Shared sections, each with 2–3 layouts chosen by the template |
 
-Copy `.env.example` to `.env.local`:
+To launch another pharmacy: copy `src/config/pharmacy.js`, change the values, choose a template, and set the env vars.
 
-| Variable             | Purpose                                                                 |
-| -------------------- | ----------------------------------------------------------------------- |
-| `VITE_API_URL`       | Backend base URL, e.g. `http://localhost:4000/api` or `/api`. Empty = demo data. |
-| `VITE_DEV_API_PROXY` | Dev only: proxy `/api/*` to this origin (avoids CORS while developing). |
-| `VITE_BOOKING_URL`   | External booking system that every "Book" button opens.                 |
+### Homepage sections and layouts
 
-## Project structure
+`hero` (split | full | search), `quickActions`, `pharmacyFirst` (cards | list), `popularServices` (photo | icon),
+`privateRange`, `healthChecks`, `seasonal`, `prescriptions` (cards | banner), `team` (team | benefits), `reviews`, `visit`.
+Override order with `home.sections` and layouts with `home.layouts` in the pharmacy config.
 
-```
-src/
-  api/            client.js (fetch wrapper) + index.js (one function per endpoint)
-  config/env.js   environment settings
-  data/           demo content: clinic details, services, treatments, FAQs
-  hooks/          useAsync, useReveal, useTilt, useDocumentTitle
-  components/
-    layout/       Header, Footer, Layout (page shell), Brand
-    ui/           Button, Reveal, SectionHeading, PageHero, Spinner, ErrorNote, Icon
-    home/         Hero, HeroScene (three.js), StatsStrip, HowItWorks, AboutSection, Faq, CtaBand
-    services/     ServiceCard, ServiceGrid, TreatmentFinder
-    contact/      ContactSection, ContactInfo, ContactForm, MapEmbed
-  pages/          Home, Services, ServiceDetail, Treatments, About, Contact, NotFound
-  styles/global.css
-```
+## Routes
 
-### Routes
+| Path | Page |
+| --- | --- |
+| `/` | Homepage (template-driven) |
+| `/nhs-services` | NHS services, with the Pharmacy First section (`#pharmacy-first`) |
+| `/services/:slug` | Standard service page, used by every service (NHS conditions, vaccines, tests, treatments) |
+| `/private-services` | Searchable directory (`?q=`, `?category=`) |
+| `/private-services/:category` | Category landing: men's health, women's health, blood tests, vaccinations… |
+| `/travel-clinic` | Travel clinic: journey, destinations, vaccinations, malaria, Hajj & Umrah |
+| `/weight-loss` | Weight management programme |
+| `/prescriptions`, `/prescriptions/nominate`, `/prescriptions/repeat` | Prescription routes with request forms |
+| `/patient-portal` | What the NYMO patient portal offers, with login |
+| `/about-contact` | Team, opening hours, map, accessibility, contact form, registration details |
 
-| Path               | Page                              |
-| ------------------ | --------------------------------- |
-| `/`                | Home                              |
-| `/services`        | All services                      |
-| `/services/:slug`  | Service detail                    |
-| `/treatments`      | Full treatment finder             |
-| `/about`           | About                             |
-| `/contact`         | Contact form, details and map     |
-| `*`                | 404                               |
+## Environment (`.env.local`)
 
-When deploying, configure the host to serve `index.html` for unknown paths (SPA fallback).
+| Variable | Purpose |
+| --- | --- |
+| `VITE_BOOKING_URL` | NYMO Clinic booking for the branch |
+| `VITE_ASSESSMENT_URL` | NYMO Clinic online assessments (defaults to booking) |
+| `VITE_PORTAL_URL` | NYMO patient portal login (defaults to booking) |
+| `VITE_API_URL` | Backend for form submissions. Empty = demo mode (forms succeed locally) |
+| `VITE_DEV_API_PROXY` | Dev only: proxy `/api/*` to a local backend |
 
-## Backend API contract
+### Form endpoints (POST, JSON; every body includes `pharmacyId`)
 
-Components only talk to `src/api/index.js`. With `VITE_API_URL` set, it calls these endpoints. The response shapes match the demo data in `src/data/`, so the UI needs no changes.
+- `/contact`: `{ name, email, phone, topic, message }`
+- `/prescriptions/nominations`: `{ name, dob, postcode, phone, email, gpPractice, consent }`
+- `/prescriptions/repeats`: `{ name, dob, phone, email, gpPractice, items, fulfilment, notes }`
 
-| Method | Path               | Response / body                                                          |
-| ------ | ------------------ | ------------------------------------------------------------------------ |
-| GET    | `/clinic`          | Clinic object (see `data/clinic.js`). `getClinic()` is ready, but components still read `data/clinic.js` directly for now. |
-| GET    | `/services`        | `Service[]` (see `data/services.js`)                                     |
-| GET    | `/services/:slug`  | `Service`, or 404                                                        |
-| GET    | `/treatments`      | `[{ id, slug, name, category: "clinical" \| "travel" \| "vaccination" }]`|
-| POST   | `/contact`         | Body `{ name, email, type, message }` → `{ ok: true }`                   |
+## Content rules
 
-`Service` shape:
-
-```js
-{
-  slug, category, name, icon: "cross" | "plane" | "syringe",
-  short, highlights: string[], featured?: boolean, badge?: string,
-  overview: string[], whoFor, whatToExpect: string[], benefits: string[],
-  faqs: [{ q, a }]
-}
-```
-
-Errors: return a non-2xx status with `{ "message": "..." }`. The UI shows a friendly message with the pharmacy's phone number.
-
-## Notes
-
-- **Opening hours** aren't published by the pharmacy yet. Add them to `data/clinic.js` as `[{ day, time }]` and the contact section shows them automatically.
-- **3D hero:** three.js is loaded in its own chunk. It pauses when off-screen, respects `prefers-reduced-motion`, and falls back to a CSS orb if WebGL isn't available.
-- Content (services, treatments, contact details) comes from Drakes Pharmacy's current website.
+- Only enabled services appear anywhere (menus, search, cards, related links).
+- Patient-friendly names only; PGD terminology stays in NYMO Clinic / Smart PGD.
+- Prescription-only medicines are not named (UK advertising rules).
+- Reviews must be genuine; with none configured, a "leave a review" prompt is shown instead.

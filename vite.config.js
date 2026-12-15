@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        output: { manualChunks: { three: ["three"], react: ["react", "react-dom", "react-router-dom"] } },
+        output: { manualChunks: { react: ["react", "react-dom", "react-router-dom"] } },
       },
     },
     define: { __APP_MODE__: JSON.stringify(mode) },

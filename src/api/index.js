@@ -1,32 +1,22 @@
 /**
- * API layer. Components only call these functions.
- * Until VITE_API_URL is set, they resolve with the local demo data, so the UI works without a backend.
- * When the backend is ready, implement the endpoints below (see README) and set VITE_API_URL.
+ * API layer for the patient forms. Until VITE_API_URL is set, submissions resolve locally (demo mode)
+ * so the site works without a backend. See README for the request bodies.
  */
 import { HAS_BACKEND } from "../config/env";
+import { pharmacy } from "../config/pharmacy";
 import { request } from "./client";
-import { clinic } from "../data/clinic";
-import { services } from "../data/services";
-import { treatments } from "../data/treatments";
 
-const demo = (value, ms = 150) => new Promise(r => setTimeout(() => r(value), ms));
-
-/** GET /clinic */
-export const getClinic = opts => (HAS_BACKEND ? request("/clinic", opts) : demo(clinic, 0));
-
-/** GET /services */
-export const getServices = opts => (HAS_BACKEND ? request("/services", opts) : demo(services));
-
-/** GET /services/:slug */
-export const getService = (slug, opts) =>
+const demo = (value, ms = 600) => new Promise(r => setTimeout(() => r(value), ms));
+const post = (path, payload, opts) =>
   HAS_BACKEND
-    ? request(`/services/${encodeURIComponent(slug)}`, opts)
-    : demo(services.find(s => s.slug === slug) ?? null);
+    ? request(path, { ...opts, method: "POST", body: { pharmacyId: pharmacy.id, ...payload } })
+    : demo({ ok: true });
 
-/** GET /treatments */
-export const getTreatments = opts => (HAS_BACKEND ? request("/treatments", opts) : demo(treatments));
+/** POST /contact  { name, email, phone, topic, message } */
+export const sendContactMessage = (payload, opts) => post("/contact", payload, opts);
 
-/** POST /contact  { name, email, type, message } */
-export const sendContactMessage = (payload, opts) =>
-  HAS_BACKEND ? request("/contact", { ...opts, method: "POST", body: payload }) : demo({ ok: true }, 700);
+/** POST /prescriptions/nominations  { name, dob, postcode, phone, email, gpPractice, consent } */
+export const sendNominationRequest = (payload, opts) => post("/prescriptions/nominations", payload, opts);
 
+/** POST /prescriptions/repeats  { name, dob, phone, email, gpPractice, items, fulfilment, notes } */
+export const sendRepeatRequest = (payload, opts) => post("/prescriptions/repeats", payload, opts);
