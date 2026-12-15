@@ -37,7 +37,7 @@ export function Prescriptions() {
   return (
     <>
       <PageHeader crumbs={[{ label: "Prescriptions" }]} kicker="NHS prescriptions" title="Your prescriptions, made simple"
-        aside={<img className="page-header__img" src="/images/shelves.jpg" alt="Medicines neatly arranged on pharmacy shelves" />}
+        aside={<img className="page-header__img" src="/images/pharmacist-counter.jpg" alt="A pharmacist chatting with a patient at the counter" />}
       >
         <p className="page-header__lead">
           Choose {pharmacy.name} for your NHS prescriptions and we'll take care of the rest, from requesting repeats to

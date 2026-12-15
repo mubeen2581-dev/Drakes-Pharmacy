@@ -311,7 +311,7 @@ export function Team({ layout = "team" }) {
       ))}
     </ul>
   );
-  if (layout === "benefits") {
+  if (layout === "benefits" || !team.photo) {
     return (
       <section className="section" aria-labelledby="team-title">
         <div className="container">

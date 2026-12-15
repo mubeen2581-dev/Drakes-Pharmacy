@@ -50,7 +50,7 @@ export const pharmacy = {
     headline: "Your local pharmacy, now even easier to access.",
     intro:
       "NHS Pharmacy First, travel health, vaccinations, weight management and private treatments, from the team on Aintree Road in Bootle.",
-    heroImage: { src: "/images/pharmacist.jpg", alt: "A pharmacist talking a patient through their medicine at the counter" },
+    heroImage: { src: "/images/pharmacist-counter.jpg", alt: "A pharmacist chatting with a patient in the pharmacy" },
     /** Popular services cards (service slugs, in order). */
     popular: ["travel-consultation", "weight-loss", "erectile-dysfunction", "oral-contraception", "cholesterol-test", "flu-vaccination"],
     /** Health checks section (service slugs). */
@@ -97,8 +97,9 @@ export const pharmacy = {
       "Drakes Pharmacy is an independent community pharmacy in Bootle. We know many of our patients by name, and we give everyone the time to explain what's going on and ask questions.",
       "Alongside your NHS prescriptions, our pharmacists and prescribers run private clinics for travel health, vaccinations, weight management and common conditions, so you can be seen quickly without waiting for a GP appointment.",
     ],
-    // TODO: replace with a photograph of the Drakes team.
-    photo: { src: "/images/shelves.jpg", alt: "Medicines neatly arranged on pharmacy shelves" },
+    // TODO: add a photograph of the Drakes team, e.g. { src: "/images/team.jpg", alt: "The Drakes Pharmacy team" }.
+    // Without one the section uses the layout without a photo, rather than showing stock people as the team.
+    photo: null,
     reasons: [
       { icon: "chat", title: "Time to talk", text: "A private consultation room and a team who won't rush you." },
       { icon: "calendar", title: "Convenient appointments", text: "Book online at a time that suits you, or pop in." },
